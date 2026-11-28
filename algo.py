@@ -4,7 +4,8 @@ import pandas as pd
 import numpy as np
 from datetime import datetime, timezone, timedelta
 
-BOT_TOKEN = "8676684186:AAFcyF0HtTs10J5B6IJSZKC65q7q_edeltA"
+BOT_TOKEN = "8676684186:AAFcyF0HtTs1OJ5B6IJSZKC6s4XjmvJKJP8"
+
 CHAT_ID = "8614440597"
 BUDGET = 800
 LEVERAGE = 5
