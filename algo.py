@@ -1,81 +1,88 @@
-import requests
 import yfinance as yf
 import pandas as pd
-import numpy as np
+import requests
 from datetime import datetime, timezone, timedelta
 
 BOT_TOKEN = "8676684186:AAFcyF0HtTs1OJ5B6IJSZKC6s4XjmvJKJP8"
+CHAT_ID = "6640269630"
 
-CHAT_ID = "8614440597"
-BUDGET = 800
-LEVERAGE = 5
+IST = timezone(timedelta(hours=5, minutes=30))
+now_ist = datetime.now(IST)
 
-STOCKS = ["JSWSTEEL.NS", "TATASTEEL.NS", "RELIANCE.NS", "SBIN.NS", "HDFCBANK.NS", "ICICIBANK.NS", "TATAMOTORS.NS", "INFY.NS", "TCS.NS", "BHARTIARTL.NS", "ITC.NS", "PNB.NS", "SUZLON.NS", "ETERNAL.NS", "WIPRO.NS"]
-CRYPTO = {"BTC-USD": "BITCOIN", "ETH-USD": "ETHEREUM"}
+def send_telegram(msg):
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+    requests.post(url, data={"chat_id": CHAT_ID, "text": msg, "parse_mode": "HTML"})
 
-def send_tg(msg):
-    try:
-        requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": CHAT_ID, "text": msg, "parse_mode": "HTML"}, timeout=10)
-    except Exception as e:
-        print("TG Error:", e)
-
-def get_df(sym, period="5d", interval="15m"):
-    df = yf.download(sym, period=period, interval=interval, progress=False, auto_adjust=True)
-    if df is None or df.empty or len(df) < 55:
+def analyze_asset(symbol, name, is_option=False, qty_budget=4000):
+    df = yf.download(symbol, period="5d", interval="5m", progress=False)
+    if df.empty or len(df) < 25:
         return None
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
-    df['E9'] = df['Close'].ewm(span=9, adjust=False).mean()
-    df['E21'] = df['Close'].ewm(span=21, adjust=False).mean()
-    df['E50'] = df['Close'].ewm(span=50, adjust=False).mean()
-    diff = df['Close'].diff()
-    rs = diff.where(diff > 0, 0).rolling(14).mean() / (-diff.where(diff < 0, 0)).rolling(14).mean().replace(0, np.nan)
-    df['RSI'] = 100 - (100 / (1 + rs))
-    tr = pd.concat([df['High'] - df['Low'], (df['High'] - df['Close'].shift()).abs(), (df['Low'] - df['Close'].shift()).abs()], axis=1).max(axis=1)
-    df['ATR'] = tr.rolling(14).mean()
-    return df
 
-def run_crypto():
-    for sym, name in CRYPTO.items():
-        df = get_df(sym, "5d", "15m")
-        if df is None: continue
-        c, p = df.iloc[-2], df.iloc[-3]
-        pr, rsi, atr = float(c['Close']), float(c['RSI']), float(c['ATR'])
-        if c['E9'] > c['E21'] and pr > c['E50'] and 52 <= rsi <= 68 and p['E9'] <= p['E21']:
-            send_tg(f"🚀 <b>CRYPTO BUY</b>\n🪙 {name} | Entry: ${pr:,.2f}\n🛑 SL: ${pr - 1.5*atr:,.2f} | 🎯 Tgt: ${pr + 2.5*atr:,.2f}\n📊 RSI: {rsi:.1f}")
-        elif c['E9'] < c['E21'] and pr < c['E50'] and 32 <= rsi <= 48 and p['E9'] >= p['E21']:
-            send_tg(f"🔻 <b>CRYPTO SELL</b>\n🪙 {name} | Entry: ${pr:,.2f}\n🛑 SL: ${pr + 1.5*atr:,.2f} | 🎯 Tgt: ${pr - 2.5*atr:,.2f}\n📊 RSI: {rsi:.1f}")
+    close = df['Close']
+    ema9 = close.ewm(span=9, adjust=False).mean()
+    ema21 = close.ewm(span=21, adjust=False).mean()
 
-def run_india():
-    for sym, (name, step) in {"^NSEI": ("NIFTY", 50), "^NSEBANK": ("BANKNIFTY", 100)}.items():
-        df = get_df(sym, "5d", "5m")
-        if df is None: continue
-        c, p = df.iloc[-2], df.iloc[-3]
-        pr, rsi, atr = float(c['Close']), float(c['RSI']), float(c['ATR'])
-        atm = int(round(pr / step) * step)
-        if c['E9'] > c['E21'] and pr > c['E50'] and 55 <= rsi <= 70 and p['E9'] <= p['E21']:
-            send_tg(f"📈 <b>{name} {atm} CE BUY</b>\nSpot: {pr:.1f} | SL: {pr - 1.2*atr:.1f} | Tgt: {pr + 2*atr:.1f}")
-        elif c['E9'] < c['E21'] and pr < c['E50'] and 30 <= rsi <= 45 and p['E9'] >= p['E21']:
-            send_tg(f"📉 <b>{name} {atm} PE BUY</b>\nSpot: {pr:.1f} | SL: {pr + 1.2*atr:.1f} | Tgt: {pr - 2*atr:.1f}")
+    curr_price = float(close.iloc[-1])
+    e9_now, e21_now = float(ema9.iloc[-1]), float(ema21.iloc[-1])
+    e9_prev, e21_prev = float(ema9.iloc[-2]), float(ema21.iloc[-2])
 
-    for sym in STOCKS:
-        df = get_df(sym, "5d", "15m")
-        if df is None: continue
-        c, p = df.iloc[-2], df.iloc[-3]
-        pr, rsi, atr = float(c['Close']), float(c['RSI']), float(c['ATR'])
-        qty = max(1, int((BUDGET * LEVERAGE) // pr))
-        if qty * pr > BUDGET * LEVERAGE: continue
-        name = sym.replace(".NS", "")
-        if c['E9'] > c['E21'] and pr > c['E50'] and 54 <= rsi <= 68 and p['E9'] <= p['E21']:
-            send_tg(f"⚡ <b>INTRADAY BUY: {name}</b>\nQty: {qty} | Entry: ₹{pr:.2f}\n🛑 SL: ₹{pr - 1.5*atr:.2f} | 🎯 Tgt: ₹{pr + 2.2*atr:.2f}")
-        elif c['E9'] < c['E21'] and pr < c['E50'] and 32 <= rsi <= 46 and p['E9'] >= p['E21']:
-            send_tg(f"🔻 <b>INTRADAY SELL: {name}</b>\nQty: {qty} | Entry: ₹{pr:.2f}\n🛑 SL: ₹{pr + 1.5*atr:.2f} | 🎯 Tgt: ₹{pr - 2.2*atr:.2f}")
+    signal = None
+    if e9_prev <= e21_prev and e9_now > e21_now:
+        signal = "BUY CALL (CE)" if is_option else "BUY (LONG)"
+    elif e9_prev >= e21_prev and e9_now < e21_now:
+        signal = "BUY PUT (PE)" if is_option else "SELL (SHORT)"
 
-if __name__ == "__main__":
-    ist = datetime.now(timezone(timedelta(hours=5, minutes=30)))
-    print("Running Master Algo at", ist.strftime("%H:%M:%S IST"))
-    run_crypto()
-    mins = ist.hour * 60 + ist.minute
-    if ist.weekday() < 5 and (9 * 60 + 20) <= mins <= (15 * 60 + 15):
-        run_india()
-    print("Scan Complete!")
+    if signal:
+        if is_option:
+            strike = round(curr_price / 50) * 50 if "NIFTY" in name and "BANK" not in name else round(curr_price / 100) * 100
+            opt_type = "CE" if "CALL" in signal else "PE"
+            header = f"📌 <b>Option:</b> {name} {strike}{opt_type}\n📊 <b>Spot:</b> {curr_price:.2f}"
+            sl = round(curr_price * 0.996, 2) if opt_type == "CE" else round(curr_price * 1.004, 2)
+            tgt = round(curr_price * 1.008, 2) if opt_type == "CE" else round(curr_price * 0.992, 2)
+            qty_line = "📦 <b>Lot:</b> 1 Lot (ATM)"
+        else:
+            is_buy = "BUY" in signal
+            sl = round(curr_price * (0.992 if is_buy else 1.008), 2)
+            tgt = round(curr_price * (1.016 if is_buy else 0.984), 2)
+            qty = max(1, int(qty_budget / curr_price))
+            header = f"📌 <b>Asset:</b> {name}\n💰 <b>Entry:</b> {curr_price:.2f}"
+            qty_line = f"📦 <b>Qty:</b> {qty}"
+
+        return (
+            f"🔔 <b>JS ALGO PRO SIGNAL</b>\n\n"
+            f"⚡ <b>Signal:</b> {signal}\n"
+            f"{header}\n"
+            f"🛑 <b>Stop-Loss:</b> {sl}\n"
+            f"🎯 <b>Target:</b> {tgt}\n"
+            f"{qty_line}\n"
+            f"───────────────\n"
+            f"📈 <b>9 EMA:</b> {e9_now:.2f} | <b>21 EMA:</b> {e21_now:.2f}\n"
+            f"🕒 {now_ist.strftime('%I:%M %p IST')}"
+        )
+    return None
+
+signals_sent = 0
+
+for sym, label in [("BTC-USD", "BITCOIN (BTC)"), ("ETH-USD", "ETHEREUM (ETH)")]:
+    alert = analyze_asset(sym, label, is_option=False, qty_budget=4000)
+    if alert:
+        send_telegram(alert)
+        signals_sent += 1
+
+if now_ist.weekday() < 5 and (9, 20) <= (now_ist.hour, now_ist.minute) <= (15, 15):
+    for sym, label, is_opt in [
+        ("^NSEI", "NIFTY", True),
+        ("^NSEBANK", "BANKNIFTY", True),
+        ("JSWSTEEL.NS", "JSW STEEL", False),
+        ("RELIANCE.NS", "RELIANCE", False),
+        ("AXISBANK.NS", "AXIS BANK", False)
+    ]:
+        alert = analyze_asset(sym, label, is_option=is_opt, qty_budget=4000)
+        if alert:
+            send_telegram(alert)
+            signals_sent += 1
+
+if signals_sent == 0 and now_ist.minute < 6:
+    send_telegram(f"🟢 <b>JS Algo Active</b> ({now_ist.strftime('%I:%M %p')}) — Market scan chalu hai.")
