@@ -4,7 +4,7 @@ import requests
 from datetime import datetime, timezone, timedelta
 
 BOT_TOKEN = "8676684186:AAFcyF0HtTs1OJ5B6IJSZKC6s4XjmvJKJP8"
-CHAT_ID = "6640269630"
+CHAT_ID = "8614440597"
 
 IST = timezone(timedelta(hours=5, minutes=30))
 now_ist = datetime.now(IST)
@@ -84,5 +84,5 @@ if now_ist.weekday() < 5 and (9, 20) <= (now_ist.hour, now_ist.minute) <= (15, 1
             send_telegram(alert)
             signals_sent += 1
 
-if signals_sent == 0 and now_ist.minute < 6:
-    send_telegram(f"🟢 <b>JS Algo Active</b> ({now_ist.strftime('%I:%M %p')}) — Market scan chalu hai.")
+if signals_sent == 0:
+    send_telegram(f"🟢 <b>JS Algo Pro Connected!</b> ({now_ist.strftime('%I:%M %p')}) — BTC/ETH aur Market scan 24x7 chalu hai.")
