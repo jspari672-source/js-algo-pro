@@ -84,5 +84,7 @@ if now_ist.weekday() < 5 and (9, 20) <= (now_ist.hour, now_ist.minute) <= (15, 1
             send_telegram(alert)
             signals_sent += 1
 
-if signals_sent == 0:
-    send_telegram(f"🟢 <b>JS Algo Pro Connected!</b> ({now_ist.strftime('%I:%M %p')}) — BTC/ETH aur Market scan 24x7 chalu hai.")
+# Har ghante mein sirf 1 baar heartbeat message bhejega
+if signals_sent == 0 and now_ist.minute < 10:
+    send_telegram(f"🟢 <b>JS Algo Pro Active</b> ({now_ist.strftime('%I:%M %p')}) — 24x7 scan chalu hai.")
+        
