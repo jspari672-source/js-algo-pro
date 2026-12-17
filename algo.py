@@ -6,11 +6,6 @@ from datetime import datetime, timezone, timedelta
 BOT_TOKEN = "8676684186:AAFcyF0HtTs1OJ5B6IJSZKC6s4XjmvJKJP8"
 CHAT_ID = "8614440597"
 
-ANGEL_API_KEY = "PWteqQyK"
-ANGEL_CLIENT_ID = "J53344693"
-ANGEL_PASSWORD = "1992"
-ANGEL_TOTP_SECRET = "ZU4PXBTI546UV3AKOJSOK2PPTY"
-
 IST = timezone(timedelta(hours=5, minutes=30))
 now_ist = datetime.now(IST)
 
@@ -33,11 +28,20 @@ def analyze_asset(symbol, name, is_option=False, qty_budget=4000):
     e9_now, e21_now = float(ema9.iloc[-1]), float(ema21.iloc[-1])
     e9_prev, e21_prev = float(ema9.iloc[-2]), float(ema21.iloc[-2])
 
-    signal = None
-    if e9_prev <= e21_prev and e9_now > e21_now:
-        signal = "BUY CALL (CE)" if is_option else "BUY (LONG)"
-    elif e9_prev >= e21_prev and e9_now < e21_now:
-        signal = "BUY PUT (PE)" if is_option else "SELL (SHORT)"
+     signal = None
+    if is_option:
+        # NIFTY/BANKNIFTY ke liye: exact crossover ya pichli candle ka fresh trend
+        e9_prev2, e21_prev2 = float(ema9.iloc[-3]), float(ema21.iloc[-3])
+        if (e9_prev <= e21_prev or e9_prev2 <= e21_prev2) and e9_now > e21_now:
+            signal = "BUY CALL (CE)"
+        elif (e9_prev >= e21_prev or e9_prev2 >= e21_prev2) and e9_now < e21_now:
+            signal = "BUY PUT (PE)"
+    else:
+        # Crypto & Stocks ke liye pehle jaisa hi strict rule
+        if e9_prev <= e21_prev and e9_now > e21_now:
+            signal = "BUY (LONG)"
+        elif e9_prev >= e21_prev and e9_now < e21_now:
+            signal = "SELL (SHORT)"
 
     if signal:
         if is_option:
