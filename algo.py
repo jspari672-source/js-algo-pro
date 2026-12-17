@@ -6,6 +6,11 @@ from datetime import datetime, timezone, timedelta
 BOT_TOKEN = "8676684186:AAFcyF0HtTs1OJ5B6IJSZKC6s4XjmvJKJP8"
 CHAT_ID = "8614440597"
 
+ANGEL_API_KEY = "PWteqQyK"
+ANGEL_CLIENT_ID = "J53344693"
+ANGEL_PASSWORD = "1992"
+ANGEL_TOTP_SECRET = "ZU4PXBTI546UV3AKOJSOK2PPTY"
+
 IST = timezone(timedelta(hours=5, minutes=30))
 now_ist = datetime.now(IST)
 
