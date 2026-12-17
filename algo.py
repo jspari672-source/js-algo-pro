@@ -28,7 +28,7 @@ def analyze_asset(symbol, name, is_option=False, qty_budget=4000):
     e9_now, e21_now = float(ema9.iloc[-1]), float(ema21.iloc[-1])
     e9_prev, e21_prev = float(ema9.iloc[-2]), float(ema21.iloc[-2])
 
-     signal = None
+    signal = None
     if is_option:
         # NIFTY/BANKNIFTY ke liye: exact crossover ya pichli candle ka fresh trend
         e9_prev2, e21_prev2 = float(ema9.iloc[-3]), float(ema21.iloc[-3])
