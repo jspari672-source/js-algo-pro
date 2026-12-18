@@ -88,8 +88,24 @@ for sym, label in [("BTC-USD", "BITCOIN (BTC)"), ("ETH-USD", "ETHEREUM (ETH)"),
                      ("ATOM-USD", "COSMOS (ATOM)"),
                      ("UNI-USD", "UNISWAP (UNI)"),
                      ("XLM-USD", "STELLAR (XLM)"),
-                     ("ETC-USD", "ETHEREUM CLASSIC (ETC)")]:
-    alert = analyze_asset(sym, label, is_option=False, qty_budget=4000)
+                     ("ETC-USD", "ETHEREUM CLASSIC (ETC)"),
+                     ("SUI20947-USD", "SUI"),
+                     ("ARB11841-USD", "ARBITRUM (ARB)"),
+                     ("OP-USD", "OPTIMISM (OP)"),
+                     ("NEAR-USD", "NEAR PROTOCOL (NEAR)"),
+                     ("APT21794-USD", "APTOS (APT)"),
+                     ("INJ-USD", "INJECTIVE (INJ)"),
+                     ("FIL-USD", "FILECOIN (FIL)"),
+                     ("AAVE-USD", "AAVE"),
+                     ("TRX-USD", "TRON (TRX)"),
+                     ("POL28321-USD", "POLYGON (POL)"),
+                     ("ALGO-USD", "ALGORAND (ALGO)"),
+                     ("VET-USD", "VECHAIN (VET)"),
+                     ("HBAR-USD", "HEDERA (HBAR)"),
+                     ("ICP-USD", "INTERNET COMPUTER (ICP)"),
+                     ("GRT6719-USD", "THE GRAPH (GRT)")]:
+                         
+alert = analyze_asset(sym, label, is_option=False, qty_budget=4000)
     if alert:
         send_telegram(alert)
         signals_sent += 1
