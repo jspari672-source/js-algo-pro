@@ -43,7 +43,7 @@ def analyze_asset(symbol, name, is_option=False, qty_budget=4000):
         elif e9_prev >= e21_prev and e9_now < e21_now:
             signal = "SELL (SHORT)"
 
-       if signal:
+     if signal:
         if is_option:
                 
             step = 50 if "NIFTY" in name and "BANK" not in name else 100
