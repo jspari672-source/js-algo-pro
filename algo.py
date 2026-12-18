@@ -43,14 +43,33 @@ def analyze_asset(symbol, name, is_option=False, qty_budget=4000):
         elif e9_prev >= e21_prev and e9_now < e21_now:
             signal = "SELL (SHORT)"
 
-    if signal:
+       if signal:
         if is_option:
-            strike = round(curr_price / 50) * 50 if "NIFTY" in name and "BANK" not in name else round(curr_price / 100) * 100
+                
+            step = 50 if "NIFTY" in name and "BANK" not in name else 100
+            atm = round(curr_price / step) * step
             opt_type = "CE" if "CALL" in signal else "PE"
-            header = f"📌 <b>Option:</b> {name} {strike}{opt_type}\n📊 <b>Spot:</b> {curr_price:.2f}"
-            sl = round(curr_price * 0.996, 2) if opt_type == "CE" else round(curr_price * 1.004, 2)
-            tgt = round(curr_price * 1.008, 2) if opt_type == "CE" else round(curr_price * 0.992, 2)
-            qty_line = "📦 <b>Lot:</b> 1 Lot (ATM)"
+
+            if opt_type == "CE":
+                itm = atm - step
+                otm = atm + step
+                sl = round(curr_price * 0.996, 2)
+                tgt = round(curr_price * 1.008, 2)
+            else:
+                itm = atm + step
+                otm = atm - step
+                sl = round(curr_price * 1.004, 2)
+                tgt = round(curr_price * 0.992, 2)
+
+            header = (
+                f"📌 <b>Option:</b> {name} ({opt_type})\n"
+                f"📊 <b>Spot:</b> {curr_price:.2f}\n"
+                f"🟢 <b>ITM:</b> {itm}{opt_type}\n"
+                f"🟡 <b>ATM:</b> {atm}{opt_type}\n"
+                f"🔵 <b>OTM:</b> {otm}{opt_type}"
+            )
+            qty_line = "📦 <b>Lot:</b> 1 Lot (ITM / ATM / OTM)"
+                    
         else:
             is_buy = "BUY" in signal
             sl = round(curr_price * (0.992 if is_buy else 1.008), 2)
