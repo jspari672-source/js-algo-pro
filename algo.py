@@ -74,7 +74,21 @@ def analyze_asset(symbol, name, is_option=False, qty_budget=4000):
 
 signals_sent = 0
 
-for sym, label in [("BTC-USD", "BITCOIN (BTC)"), ("ETH-USD", "ETHEREUM (ETH)")]:
+for sym, label in [("BTC-USD", "BITCOIN (BTC)"), ("ETH-USD", "ETHEREUM (ETH)"),
+                     ("SOL-USD", "SOLANA (SOL)"),
+                     ("XRP-USD", "XRP"),
+                     ("BNB-USD", "BNB"),
+                     ("DOGE-USD", "DOGECOIN (DOGE)"),
+                     ("ADA-USD", "CARDANO (ADA)"),
+                     ("AVAX-USD", "AVALANCHE (AVAX)"),
+                     ("LINK-USD", "CHAINLINK (LINK)"),
+                     ("LTC-USD", "LITECOIN (LTC)"),
+                     ("DOT-USD", "POLKADOT (DOT)"),
+                     ("BCH-USD", "BITCOIN CASH (BCH)"),
+                     ("ATOM-USD", "COSMOS (ATOM)"),
+                     ("UNI-USD", "UNISWAP (UNI)"),
+                     ("XLM-USD", "STELLAR (XLM)"),
+                     ("ETC-USD", "ETHEREUM CLASSIC (ETC)")]:
     alert = analyze_asset(sym, label, is_option=False, qty_budget=4000)
     if alert:
         send_telegram(alert)
