@@ -105,7 +105,7 @@ for sym, label in [("BTC-USD", "BITCOIN (BTC)"), ("ETH-USD", "ETHEREUM (ETH)"),
                      ("ICP-USD", "INTERNET COMPUTER (ICP)"),
                      ("GRT6719-USD", "THE GRAPH (GRT)")]:
                          
-alert = analyze_asset(sym, label, is_option=False, qty_budget=4000)
+    alert = analyze_asset(sym, label, is_option=False, qty_budget=4000)
     if alert:
         send_telegram(alert)
         signals_sent += 1
@@ -116,7 +116,7 @@ if now_ist.weekday() < 5 and (9, 20) <= (now_ist.hour, now_ist.minute) <= (15, 1
         ("^NSEBANK", "BANKNIFTY", True),
         ("JSWSTEEL.NS", "JSW STEEL", False),
         ("RELIANCE.NS", "RELIANCE", False),
-                ("AXISBANK.NS", "AXIS BANK", False),
+        ("AXISBANK.NS", "AXIS BANK", False),
         ("ADANIENT.NS", "ADANI ENT", False),
         ("ADANIPORTS.NS", "ADANI PORTS", False),
         ("APOLLOHOSP.NS", "APOLLO HOSP", False),
@@ -166,7 +166,7 @@ if now_ist.weekday() < 5 and (9, 20) <= (now_ist.hour, now_ist.minute) <= (15, 1
         ("WIPRO.NS", "WIPRO", False)
     ]:
         
-     alert = analyze_asset(sym, label, is_option=is_opt, qty_budget=4000)
+        alert = analyze_asset(sym, label, is_option=is_opt, qty_budget=4000)
         if alert:
             send_telegram(alert)
             signals_sent += 1
